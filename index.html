@@ -1197,7 +1197,7 @@ const db = firebase.firestore();
 // =============================================
 // APP VERSION — auto-refresh stale browsers
 // =============================================
-const APP_VERSION = 31;
+const APP_VERSION = 32;
 (function() {
   db.collection('app').doc('version').onSnapshot(function(snap) {
     var remote = snap.exists ? snap.data().v : 0;
@@ -1353,23 +1353,10 @@ async function loadUserData(username) {
       }
     }
     if (!_udCache[username].activeClientMonth) {
-      _udCache[username].activeClientMonth = CURRENT_CLIENT_MONTH + '-2026';
-      db.collection('users').doc(username).update({ activeClientMonth: CURRENT_CLIENT_MONTH + '-2026' }).catch(function(){});
-    }
-    if (username === 'athanviloria') {
-      var _accts = _udCache[username].accounts || {};
-      var _cleanDone = false;
-      MASTER_CLIENTS.forEach(function(mc) {
-        var ex = _accts[mc.name];
-        if (ex && ex.overallStatus === 'Closed' && mc.reconStatus === 'Closed') {
-          var hasTasks = ex.tasks && ex.tasks.length > 0 && ex.tasks.some(function(t){ return t.progress && t.progress !== 'Not Yet Started'; });
-          if (!hasTasks) { ex.overallStatus = ''; _cleanDone = true; }
-        }
-      });
-      if (_cleanDone) {
-        _udCache[username].accounts = _accts;
-        db.collection('users').doc(username).update({ accounts: _accts }).catch(function(){});
-      }
+      var _fallbackYear = new Date().getFullYear();
+      var _fallbackMonth = CURRENT_CLIENT_MONTH + '-' + _fallbackYear;
+      _udCache[username].activeClientMonth = _fallbackMonth;
+      db.collection('users').doc(username).update({ activeClientMonth: _fallbackMonth }).catch(function(){});
     }
   } catch { _udCache[username] = def; }
   return _udCache[username];
@@ -2875,7 +2862,7 @@ function renderArchiveDetail(c, cd) {
 var _MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 function _getActiveMonth() {
   var cd = _udCache['athanviloria'] || {};
-  return cd.activeClientMonth || (CURRENT_CLIENT_MONTH + '-2026');
+  return cd.activeClientMonth || (CURRENT_CLIENT_MONTH + '-' + new Date().getFullYear());
 }
 function _getActiveMonthName() { return _getActiveMonth().split('-')[0]; }
 function _nextMonth(monthKey) {
@@ -2890,7 +2877,7 @@ function closeMonth() {
   if (currentUser !== BOSS_USERNAME) return;
   var active = _getActiveMonth();
   var monthName = _getActiveMonthName();
-  if (!confirm('Close ' + monthName + ' and archive all client data?\n\nThis will:\n• Save all current client progress as a ' + active + ' archive\n• Reset all 108 clients to "Not Yet Started" for the next month\n\nThis cannot be undone.')) return;
+  if (!confirm('Close ' + monthName + ' and archive all client data?\n\nThis will:\n• Save all current client progress as a ' + active + ' archive\n• Reset all ' + MASTER_CLIENTS.length + ' clients to "Not Yet Started" for the next month\n\nThis cannot be undone.')) return;
   var cd = _udCache['athanviloria'] || getUserData('athanviloria');
   var accts = cd.accounts || {};
   var archives = cd.monthArchives || {};
@@ -3839,9 +3826,9 @@ function resubmitReport() {
   var note = (document.getElementById('dr-rework-note') || {}).value;
   note = note ? note.trim() : '';
   if (!note) { toast('Please describe what you corrected.'); return; }
-  r.reviewStatus = undefined;
+  r.reviewStatus = 'Pending';
   r.reviewedByBoss = false;
-  r.reviewNote = undefined;
+  r.reviewNote = '';
   r.resubmittedAt = new Date().toISOString();
   r.correctionNote = note;
   reports[idx] = r;
