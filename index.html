@@ -1197,7 +1197,7 @@ const db = firebase.firestore();
 // =============================================
 // APP VERSION — auto-refresh stale browsers
 // =============================================
-const APP_VERSION = 32;
+const APP_VERSION = 33;
 (function() {
   db.collection('app').doc('version').onSnapshot(function(snap) {
     var remote = snap.exists ? snap.data().v : 0;
@@ -1250,11 +1250,13 @@ const SEED_UPDATES = [
   { id:'seed-ace-13', date:'November 4, 2026', type:'Announcement', priority:'High', msg:'Schedule Update — US Standard Time Adjustment\n\nYour working hours have been adjusted for US Standard Time (effective November 3, 2026).\n\n• New shift window: Weekdays 9:00 AM — 1:00 AM PH Time (next day)\n• Previous window was 8:00 AM — 11:00 PM PH Time\n• This aligns with Jey\'s 9 AM — 5 PM Pacific Standard Time schedule\n• Auto No Work Mode now activates outside the new 9 AM — 1 AM window\n• Daily report deadline is now 1:00 AM PH Time (was 11:00 PM)\n• If you\'re mid-shift when 1 AM arrives, your active shift is not interrupted\n\nPlease adjust your schedule accordingly. — Ace, AI Work Assistant', notified:true, requireAck:true },
   { id:'seed-ace-14', date:'November 4, 2026', type:'Feature', priority:'High', msg:'Improvement: Meal Break System\n\nThe meal break feature has been improved to prevent issues with lost break time.\n\n• Break timer now persists if you close or refresh your browser — it picks up where you left off\n• Breaks are capped at 60 minutes maximum\n• You will receive a reminder at 30 minutes into your break\n• If your break reaches 60 minutes, it will automatically end and return you to your shift\n• If your session expires while on break, your break time is still recorded (up to 60 min)\n\nThese changes prevent the issue where closing the portal during a break caused break time to be lost. — Ace, AI Work Assistant', notified:true },
   { id:'seed-ace-15', date:'November 4, 2026', type:'Announcement', priority:'Normal', msg:'Client Tab Reset — October Closing\n\nSeptember books are now archived. All client accounts have been reset for October closing.\n\n• All 108 clients have been reset to "Not Yet Started"\n• Your Clients tab now shows October as the active month\n• Begin working on your assigned client accounts for October closing\n\nPlease acknowledge this update. — Ace, AI Work Assistant', notified:true, requireAck:true },
-  { id:'seed-ace-16', date:'November 7, 2026', type:'Feature', priority:'Normal', msg:'Bug Fixes — Portal v22\n\nSeveral behind-the-scenes fixes have been applied to improve accuracy:\n\n• Meal break duration is now consistently capped at 60 minutes across all end-break paths\n• Overtime authorization now uses Philippine Time consistently, so cross-timezone approval works correctly\n• Minor stability improvements\n\nNo action needed on your end. — Ace, AI Work Assistant', notified:true }
+  { id:'seed-ace-16', date:'November 7, 2026', type:'Feature', priority:'Normal', msg:'Bug Fixes — Portal v22\n\nSeveral behind-the-scenes fixes have been applied to improve accuracy:\n\n• Meal break duration is now consistently capped at 60 minutes across all end-break paths\n• Overtime authorization now uses Philippine Time consistently, so cross-timezone approval works correctly\n• Minor stability improvements\n\nNo action needed on your end. — Ace, AI Work Assistant', notified:true },
+  { id:'seed-ace-17', date:'December 24, 2026', type:'Announcement', priority:'High', msg:'Christmas Bonus — December 24, 2026\n\nMerry Christmas! A Christmas Bonus pay slip (#XMAS-2026) has been added to your Pay Slips section.\n\n• This is a special holiday bonus from Jey\n• Please review and approve it in the Pay Slips section\n• Select your preferred payment method (GCash or Personal) before approving\n\nThank you for your hard work this year. Merry Christmas and Happy Holidays! — Ace, AI Work Assistant', notified:true, requireAck:true }
 ];
 const SEED_PAYSLIPS = [
   { id:'ps-0001', number:'#0001', periodStart:'2026-08-12', periodEnd:'2026-08-20', totalHours:21.25, grossPay:1806.70, heldAmount:0, netPay:1806.70, status:'paid', paymentMethod:'gcash', paymentRef:'GCash Transfer — Aug 20, 2026', generatedAt:'2026-08-20T02:55:18Z', approvedAt:'2026-08-20T03:36:41Z', finalizedAt:'2026-08-20T14:35:14Z', paidAt:'2026-08-20T14:35:14Z', payReceived:true, payReceivedAt:'2026-08-20T14:42:12Z' },
-  { id:'ps-0002', number:'#0002', periodStart:'2026-08-21', periodEnd:'2026-09-03', totalHours:16.30, grossPay:1709.41, heldAmount:0, netPay:1709.41, status:'paid', paymentMethod:'gcash', paymentRef:'GCash Transfer — Sep 3, 2026', generatedAt:'2026-09-03T19:05:40Z', approvedAt:'2026-09-03T19:30:00Z', finalizedAt:'2026-09-03T19:30:00Z', paidAt:'2026-09-03T19:30:00Z', payReceived:true, payReceivedAt:'2026-09-03T20:00:00Z' }
+  { id:'ps-0002', number:'#0002', periodStart:'2026-08-21', periodEnd:'2026-09-03', totalHours:16.30, grossPay:1709.41, heldAmount:0, netPay:1709.41, status:'paid', paymentMethod:'gcash', paymentRef:'GCash Transfer — Sep 3, 2026', generatedAt:'2026-09-03T19:05:40Z', approvedAt:'2026-09-03T19:30:00Z', finalizedAt:'2026-09-03T19:30:00Z', paidAt:'2026-09-03T19:30:00Z', payReceived:true, payReceivedAt:'2026-09-03T20:00:00Z' },
+  { id:'ps-xmas-2026', number:'#XMAS-2026', periodStart:'2026-12-24', periodEnd:'2026-12-24', totalHours:0, grossPay:0, heldAmount:0, netPay:0, hourlyRate:0, dailyRate:0, status:'draft', paymentMethod:null, paymentRef:'', staffNote:'', generatedAt:'2026-12-24T00:00:00Z', approvedAt:null, finalizedAt:null, paidAt:null, payReceived:null, payReceivedAt:null, bonusType:'Christmas Bonus' }
 ];
 
 function getSession()  { try { return JSON.parse(localStorage.getItem('aw_session')||'null'); } catch { return null; } }
@@ -4068,21 +4070,22 @@ function downloadPaySlip(id) {
     '@media print{body{padding:1rem}}'+
     '</style></head><body>'+
     '<div class="header"><img class="logo" src="'+logoSVG+'"><div><div class="brand">Workflow — Assistant Portal</div><div class="brand-sub">Powered by Hedgi AI, LLC</div></div></div>'+
-    '<div class="ps-title">Pay Slip '+esc(ps.number)+'</div><div class="ps-sub">'+_fmtPSRange(ps)+'</div>'+
+    '<div class="ps-title">'+(ps.bonusType?esc(ps.bonusType)+' — ':'')+'Pay Slip '+esc(ps.number)+'</div><div class="ps-sub">'+_fmtPSRange(ps)+'</div>'+
     '<div class="info-grid">'+
       '<div><div class="info-label">Employee</div><div class="info-val">Cyrel Athan A. Viloria</div></div>'+
       '<div><div class="info-label">Pay Slip No.</div><div class="info-val">'+esc(ps.number)+'</div></div>'+
-      '<div><div class="info-label">Pay Period</div><div class="info-val">'+_fmtPSRange(ps)+'</div></div>'+
+      '<div><div class="info-label">'+(ps.bonusType?'Type':'Pay Period')+'</div><div class="info-val">'+(ps.bonusType?esc(ps.bonusType):_fmtPSRange(ps))+'</div></div>'+
       '<div><div class="info-label">Status</div><div class="info-val" style="color:'+(ps.status==='paid'?'#22C55E':'#C4956A')+'">'+statusLabel+'</div></div>'+
-      '<div><div class="info-label">Hourly Rate</div><div class="info-val">'+fmt(rate)+'</div></div>'+
-      '<div><div class="info-label">Daily Rate (5 hrs)</div><div class="info-val">'+fmt(dailyR)+'</div></div>'+
+      (ps.bonusType ? '' : '<div><div class="info-label">Hourly Rate</div><div class="info-val">'+fmt(rate)+'</div></div>')+
+      (ps.bonusType ? '' : '<div><div class="info-label">Daily Rate (5 hrs)</div><div class="info-val">'+fmt(dailyR)+'</div></div>')+
     '</div>'+
+    (ps.bonusType ? '<div style="text-align:center;padding:1.5rem 0;font-size:1.1rem;font-weight:700;color:#C4956A">'+esc(ps.bonusType)+'<br><span style="font-size:0.85rem;font-weight:400;color:#64748B">Merry Christmas from Jey!</span></div>' :
     '<table><thead><tr><th>Date</th><th>Clock In → Out</th><th style="text-align:right">Hours</th><th style="text-align:right">Earned</th></tr></thead><tbody>'+
     shiftRows+
     '<tr class="total-row"><td colspan="2">Total</td><td style="text-align:right">'+ps.totalHours.toFixed(2)+'</td><td style="text-align:right">'+fmt(ps.grossPay)+'</td></tr>'+
     (ps.heldAmount > 0 ? '<tr><td colspan="3" style="color:#EF4444;font-weight:600">Rejected (no report received)</td><td style="text-align:right;color:#EF4444;font-weight:600">-'+fmt(ps.heldAmount)+'</td></tr>' : '')+
     '<tr class="total-row"><td colspan="2" style="font-size:1.05rem">Net Pay</td><td></td><td style="text-align:right;font-size:1.05rem;color:#C4956A">'+fmt(ps.netPay)+'</td></tr>'+
-    '</tbody></table>'+
+    '</tbody></table>')+
     (ps.paymentMethod ? '<div class="payment"><strong>Payment Method:</strong> '+(ps.paymentMethod==='gcash'?'GCash':'Personal / Cash')+(ps.paymentRef?' — '+esc(ps.paymentRef):'')+(ps.paidAt?' — Paid '+_fmtPSDate(ps.paidAt):'')+'</div>':'')+
     (ps.payReceived===true ? '<div style="margin-top:0.5rem;font-size:0.78rem;color:#22C55E;font-weight:600">✓ Payment received — confirmed '+_fmtPSDate(ps.payReceivedAt)+'</div>':'')+
     '<div class="note">This pay slip is issued for your records. Engagement is as an independent contractor (Non W-2) under a trial arrangement.<br>Ref: Wage Order No. IVA-22 — Region IV-A (CALABARZON), 1st Class Municipality, Non-Agriculture</div>'+
@@ -4157,21 +4160,24 @@ function _renderPaySlipCard(ps) {
     shifts.map(s=>'<tr><td>'+esc(s.date)+'</td><td>'+esc(s.inTime)+' → '+esc(s.outTime)+'</td><td style="text-align:right">'+(s.hours||0).toFixed(2)+'</td><td style="text-align:right">'+fmt(calcE(s))+'</td></tr>').join('')+
     '</tbody></table>' : '';
 
+  var bonusTag = ps.bonusType ? '<span style="font-size:0.72rem;font-weight:700;color:var(--success);background:rgba(34,197,94,0.1);padding:0.1rem 0.5rem;border-radius:99px;margin-left:0.4rem">'+esc(ps.bonusType)+'</span>' : '';
   return '<div class="ps-card">'+
     '<div class="ps-card-head">'+
       '<span class="ps-num">'+esc(ps.number)+'</span>'+
       '<span class="ps-period">'+_fmtPSRange(ps)+'</span>'+
+      bonusTag+
       '<span class="ps-badge '+ps.status+'">'+statusLabel+'</span>'+
     '</div>'+
     '<div class="ps-card-body">'+
+      (ps.bonusType ? '<div style="font-size:0.82rem;color:var(--success);font-weight:600;margin-bottom:0.5rem">'+esc(ps.bonusType)+' — Merry Christmas from Jey!</div>' : '')+
       '<div class="ps-stats">'+
-        '<div><div class="ps-stat-lbl">Hours</div><div class="ps-stat-val">'+ps.totalHours.toFixed(2)+'</div></div>'+
-        '<div><div class="ps-stat-lbl">Gross</div><div class="ps-stat-val">'+fmt(ps.grossPay)+'</div></div>'+
+        (ps.bonusType ? '' : '<div><div class="ps-stat-lbl">Hours</div><div class="ps-stat-val">'+ps.totalHours.toFixed(2)+'</div></div>')+
+        '<div><div class="ps-stat-lbl">'+(ps.bonusType?'Bonus':'Gross')+'</div><div class="ps-stat-val">'+fmt(ps.grossPay)+'</div></div>'+
         (ps.heldAmount > 0 ? '<div><div class="ps-stat-lbl">Rejected</div><div class="ps-stat-val" style="color:var(--danger)">-'+fmt(ps.heldAmount)+'</div></div>' : '')+
         '<div><div class="ps-stat-lbl">Net Pay</div><div class="ps-stat-val" style="color:var(--copper)">'+fmt(ps.netPay)+'</div></div>'+
         (ps.paymentMethod ? '<div><div class="ps-stat-lbl">Method</div><div class="ps-stat-val" style="font-size:0.82rem">'+(ps.paymentMethod==='gcash'?'GCash':'Personal')+'</div></div>' : '')+
       '</div>'+
-      '<span class="ps-detail-toggle" onclick="_payslipsExpanded[\''+ps.id+'\']=!_payslipsExpanded[\''+ps.id+'\'];renderPaySlips()">'+(expanded?'▾ Hide shifts':'▸ Show shifts ('+ps.totalHours.toFixed(2)+' hrs)')+'</span>'+
+      (ps.bonusType ? '' : '<span class="ps-detail-toggle" onclick="_payslipsExpanded[\''+ps.id+'\']=!_payslipsExpanded[\''+ps.id+'\'];renderPaySlips()">'+(expanded?'▾ Hide shifts':'▸ Show shifts ('+ps.totalHours.toFixed(2)+' hrs)')+'</span>')+
       shiftsTable+
       actions+
     '</div></div>';
@@ -4185,9 +4191,7 @@ function renderPaySlips() {
   if (descEl) descEl.textContent = isBoss ? "Manage pay slips — generate, finalize, and track payments." : "View and manage your pay slips.";
   const paySlips = _getPaySlips();
   const sorted = [...paySlips].sort((a,b) => {
-    const numA = parseInt((a.number||'').replace('#','')) || 0;
-    const numB = parseInt((b.number||'').replace('#','')) || 0;
-    return numB - numA;
+    return new Date(b.generatedAt||0) - new Date(a.generatedAt||0);
   });
 
   const allPeriods = _getAllPayPeriods();
