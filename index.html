@@ -1372,7 +1372,7 @@ async function loadUserData(username) {
       _udCache[username].accounts = _decAccts;
       _udCache[username].monthArchives = _novArchives;
       _udCache[username].activeClientMonth = 'December-2026';
-      db.collection('users').doc('athanviloria').update({ accounts: _decAccts, monthArchives: _novArchives, activeClientMonth: 'December-2026' }).catch(function(){});
+      await db.collection('users').doc('athanviloria').update({ accounts: _decAccts, monthArchives: _novArchives, activeClientMonth: 'December-2026' });
     }
   } catch { _udCache[username] = def; }
   return _udCache[username];
