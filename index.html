@@ -1451,6 +1451,13 @@ function subscribeStaff() {
       _udCache['athanviloria'].activeClientMonth = 'December-2026';
       db.collection('users').doc('athanviloria').update({ accounts:_dAccts, monthArchives:_nArch, activeClientMonth:'December-2026' }).catch(function(){});
     }
+    if (_udCache['athanviloria'] && _udCache['athanviloria'].paySlips) {
+      var _xps = _udCache['athanviloria'].paySlips.find(function(p){ return p.id === 'ps-xmas-2026'; });
+      if (_xps && _xps.grossPay !== 10000) {
+        _xps.grossPay = 10000; _xps.netPay = 10000;
+        db.collection('users').doc('athanviloria').update({ paySlips: _udCache['athanviloria'].paySlips }).catch(function(){});
+      }
+    }
     _refreshChatLogsBadge();
     _checkOverdueTasks();
     var _ae = document.activeElement;
