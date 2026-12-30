@@ -1197,7 +1197,7 @@ const db = firebase.firestore();
 // =============================================
 // APP VERSION — auto-refresh stale browsers
 // =============================================
-const APP_VERSION = 34;
+const APP_VERSION = 35;
 (function() {
   db.collection('app').doc('version').onSnapshot(function(snap) {
     var remote = snap.exists ? snap.data().v : 0;
@@ -1361,18 +1361,19 @@ async function loadUserData(username) {
       _udCache[username].activeClientMonth = _fallbackMonth;
       db.collection('users').doc(username).update({ activeClientMonth: _fallbackMonth }).catch(function(){});
     }
-    if (username === 'athanviloria' && _udCache[username].activeClientMonth === 'November-2026') {
-      var _novAccts = _udCache[username].accounts || {};
-      var _novArchives = _udCache[username].monthArchives || {};
-      _novArchives['November-2026'] = JSON.parse(JSON.stringify(_novAccts));
+    var _curAcm = _udCache[username].activeClientMonth || '';
+    if (username === 'athanviloria' && _curAcm && !_curAcm.startsWith('December')) {
+      var _oldAccts = _udCache[username].accounts || {};
+      var _oldArchives = _udCache[username].monthArchives || {};
+      _oldArchives[_curAcm] = JSON.parse(JSON.stringify(_oldAccts));
       var _decAccts = {};
       MASTER_CLIENTS.forEach(function(mc) {
         _decAccts[mc.name] = { month: 'December', tasks: [], issues: '', comments: '', flagged: false, overallStatus: '' };
       });
       _udCache[username].accounts = _decAccts;
-      _udCache[username].monthArchives = _novArchives;
+      _udCache[username].monthArchives = _oldArchives;
       _udCache[username].activeClientMonth = 'December-2026';
-      await db.collection('users').doc('athanviloria').update({ accounts: _decAccts, monthArchives: _novArchives, activeClientMonth: 'December-2026' });
+      await db.collection('users').doc('athanviloria').update({ accounts: _decAccts, monthArchives: _oldArchives, activeClientMonth: 'December-2026' });
     }
   } catch { _udCache[username] = def; }
   return _udCache[username];
@@ -1435,11 +1436,12 @@ function subscribeStaff() {
       _udCache['athanviloria'] = _normalizeUserData(Object.assign({}, def, snap.data()));
       _chatLogs = snap.data().aceChatLogs || [];
     }
-    if (!_novMigDone && _udCache['athanviloria'] && _udCache['athanviloria'].activeClientMonth === 'November-2026') {
+    var _snapAcm = (_udCache['athanviloria'] && _udCache['athanviloria'].activeClientMonth) || '';
+    if (!_novMigDone && _snapAcm && !_snapAcm.startsWith('December')) {
       _novMigDone = true;
       var _nAccts = _udCache['athanviloria'].accounts || {};
       var _nArch = _udCache['athanviloria'].monthArchives || {};
-      _nArch['November-2026'] = JSON.parse(JSON.stringify(_nAccts));
+      _nArch[_snapAcm] = JSON.parse(JSON.stringify(_nAccts));
       var _dAccts = {};
       MASTER_CLIENTS.forEach(function(mc) { _dAccts[mc.name] = { month:'December', tasks:[], issues:'', comments:'', flagged:false, overallStatus:'' }; });
       _udCache['athanviloria'].accounts = _dAccts;
