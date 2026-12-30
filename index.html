@@ -1428,11 +1428,24 @@ function subscribeUpdates() {
 
 function subscribeStaff() {
   if (_staffUnsub) _staffUnsub();
+  var _novMigDone = false;
   _staffUnsub = db.collection('users').doc('athanviloria').onSnapshot(snap => {
     if (snap.exists) {
       const def = { accounts:{}, issues:[], shifts:[], hourlyRate:120, fullName:'Cyrel Athan Viloria', seenUpdates:0, activity:[], clockedIn:false, clockIn:null };
       _udCache['athanviloria'] = _normalizeUserData(Object.assign({}, def, snap.data()));
       _chatLogs = snap.data().aceChatLogs || [];
+    }
+    if (!_novMigDone && _udCache['athanviloria'] && _udCache['athanviloria'].activeClientMonth === 'November-2026') {
+      _novMigDone = true;
+      var _nAccts = _udCache['athanviloria'].accounts || {};
+      var _nArch = _udCache['athanviloria'].monthArchives || {};
+      _nArch['November-2026'] = JSON.parse(JSON.stringify(_nAccts));
+      var _dAccts = {};
+      MASTER_CLIENTS.forEach(function(mc) { _dAccts[mc.name] = { month:'December', tasks:[], issues:'', comments:'', flagged:false, overallStatus:'' }; });
+      _udCache['athanviloria'].accounts = _dAccts;
+      _udCache['athanviloria'].monthArchives = _nArch;
+      _udCache['athanviloria'].activeClientMonth = 'December-2026';
+      db.collection('users').doc('athanviloria').update({ accounts:_dAccts, monthArchives:_nArch, activeClientMonth:'December-2026' }).catch(function(){});
     }
     _refreshChatLogsBadge();
     _checkOverdueTasks();
