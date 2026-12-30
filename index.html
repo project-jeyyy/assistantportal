@@ -1162,7 +1162,7 @@ function getPayPeriod() {
 }
 const OVERALL_STATUS_OPTS = ['Not Yet Started','In Process','Completed','Closed'];
 const BOSS_REVIEWED = new Set([]);
-const CURRENT_CLIENT_MONTH = 'November';
+const CURRENT_CLIENT_MONTH = 'December';
 const TASK_TYPES = [
   'Bookkeeping - Regular Transactions Categorization',
   'Bookkeeping - Check Categorization',
@@ -1197,7 +1197,7 @@ const db = firebase.firestore();
 // =============================================
 // APP VERSION — auto-refresh stale browsers
 // =============================================
-const APP_VERSION = 33;
+const APP_VERSION = 34;
 (function() {
   db.collection('app').doc('version').onSnapshot(function(snap) {
     var remote = snap.exists ? snap.data().v : 0;
@@ -1251,7 +1251,8 @@ const SEED_UPDATES = [
   { id:'seed-ace-14', date:'November 4, 2026', type:'Feature', priority:'High', msg:'Improvement: Meal Break System\n\nThe meal break feature has been improved to prevent issues with lost break time.\n\n• Break timer now persists if you close or refresh your browser — it picks up where you left off\n• Breaks are capped at 60 minutes maximum\n• You will receive a reminder at 30 minutes into your break\n• If your break reaches 60 minutes, it will automatically end and return you to your shift\n• If your session expires while on break, your break time is still recorded (up to 60 min)\n\nThese changes prevent the issue where closing the portal during a break caused break time to be lost. — Ace, AI Work Assistant', notified:true },
   { id:'seed-ace-15', date:'November 4, 2026', type:'Announcement', priority:'Normal', msg:'Client Tab Reset — October Closing\n\nSeptember books are now archived. All client accounts have been reset for October closing.\n\n• All 108 clients have been reset to "Not Yet Started"\n• Your Clients tab now shows October as the active month\n• Begin working on your assigned client accounts for October closing\n\nPlease acknowledge this update. — Ace, AI Work Assistant', notified:true, requireAck:true },
   { id:'seed-ace-16', date:'November 7, 2026', type:'Feature', priority:'Normal', msg:'Bug Fixes — Portal v22\n\nSeveral behind-the-scenes fixes have been applied to improve accuracy:\n\n• Meal break duration is now consistently capped at 60 minutes across all end-break paths\n• Overtime authorization now uses Philippine Time consistently, so cross-timezone approval works correctly\n• Minor stability improvements\n\nNo action needed on your end. — Ace, AI Work Assistant', notified:true },
-  { id:'seed-ace-17', date:'December 24, 2026', type:'Announcement', priority:'High', msg:'Christmas Bonus — December 24, 2026\n\nMerry Christmas! A Christmas Bonus pay slip (#XMAS-2026) has been added to your Pay Slips section.\n\n• This is a special holiday bonus from Jey\n• Please review and approve it in the Pay Slips section\n• Select your preferred payment method (GCash or Personal) before approving\n\nThank you for your hard work this year. Merry Christmas and Happy Holidays! — Ace, AI Work Assistant', notified:true, requireAck:true }
+  { id:'seed-ace-17', date:'December 24, 2026', type:'Announcement', priority:'High', msg:'Christmas Bonus — December 24, 2026\n\nMerry Christmas! A Christmas Bonus pay slip (#XMAS-2026) has been added to your Pay Slips section.\n\n• This is a special holiday bonus from Jey\n• Please review and approve it in the Pay Slips section\n• Select your preferred payment method (GCash or Personal) before approving\n\nThank you for your hard work this year. Merry Christmas and Happy Holidays! — Ace, AI Work Assistant', notified:true, requireAck:true },
+  { id:'seed-ace-18', date:'December 30, 2026', type:'Announcement', priority:'Normal', msg:'Client Tab Reset — December Closing\n\nNovember books are now archived. All client accounts have been reset for December closing.\n\n• November data has been saved and can be reviewed by your manager\n• All client progress has been reset to "Not Yet Started"\n• Task checklists are cleared — start fresh for December\n• Your Clients tab now shows December as the active month\n\nPlease begin working on your assigned client accounts for December closing. — Ace, AI Work Assistant', notified:true }
 ];
 const SEED_PAYSLIPS = [
   { id:'ps-0001', number:'#0001', periodStart:'2026-08-12', periodEnd:'2026-08-20', totalHours:21.25, grossPay:1806.70, heldAmount:0, netPay:1806.70, status:'paid', paymentMethod:'gcash', paymentRef:'GCash Transfer — Aug 20, 2026', generatedAt:'2026-08-20T02:55:18Z', approvedAt:'2026-08-20T03:36:41Z', finalizedAt:'2026-08-20T14:35:14Z', paidAt:'2026-08-20T14:35:14Z', payReceived:true, payReceivedAt:'2026-08-20T14:42:12Z' },
@@ -1359,6 +1360,19 @@ async function loadUserData(username) {
       var _fallbackMonth = CURRENT_CLIENT_MONTH + '-' + _fallbackYear;
       _udCache[username].activeClientMonth = _fallbackMonth;
       db.collection('users').doc(username).update({ activeClientMonth: _fallbackMonth }).catch(function(){});
+    }
+    if (username === 'athanviloria' && _udCache[username].activeClientMonth === 'November-2026') {
+      var _novAccts = _udCache[username].accounts || {};
+      var _novArchives = _udCache[username].monthArchives || {};
+      _novArchives['November-2026'] = JSON.parse(JSON.stringify(_novAccts));
+      var _decAccts = {};
+      MASTER_CLIENTS.forEach(function(mc) {
+        _decAccts[mc.name] = { month: 'December', tasks: [], issues: '', comments: '', flagged: false, overallStatus: '' };
+      });
+      _udCache[username].accounts = _decAccts;
+      _udCache[username].monthArchives = _novArchives;
+      _udCache[username].activeClientMonth = 'December-2026';
+      db.collection('users').doc('athanviloria').update({ accounts: _decAccts, monthArchives: _novArchives, activeClientMonth: 'December-2026' }).catch(function(){});
     }
   } catch { _udCache[username] = def; }
   return _udCache[username];
