@@ -1197,7 +1197,7 @@ const db = firebase.firestore();
 // =============================================
 // APP VERSION — auto-refresh stale browsers
 // =============================================
-const APP_VERSION = 35;
+const APP_VERSION = 36;
 (function() {
   db.collection('app').doc('version').onSnapshot(function(snap) {
     var remote = snap.exists ? snap.data().v : 0;
@@ -1257,7 +1257,7 @@ const SEED_UPDATES = [
 const SEED_PAYSLIPS = [
   { id:'ps-0001', number:'#0001', periodStart:'2026-08-12', periodEnd:'2026-08-20', totalHours:21.25, grossPay:1806.70, heldAmount:0, netPay:1806.70, status:'paid', paymentMethod:'gcash', paymentRef:'GCash Transfer — Aug 20, 2026', generatedAt:'2026-08-20T02:55:18Z', approvedAt:'2026-08-20T03:36:41Z', finalizedAt:'2026-08-20T14:35:14Z', paidAt:'2026-08-20T14:35:14Z', payReceived:true, payReceivedAt:'2026-08-20T14:42:12Z' },
   { id:'ps-0002', number:'#0002', periodStart:'2026-08-21', periodEnd:'2026-09-03', totalHours:16.30, grossPay:1709.41, heldAmount:0, netPay:1709.41, status:'paid', paymentMethod:'gcash', paymentRef:'GCash Transfer — Sep 3, 2026', generatedAt:'2026-09-03T19:05:40Z', approvedAt:'2026-09-03T19:30:00Z', finalizedAt:'2026-09-03T19:30:00Z', paidAt:'2026-09-03T19:30:00Z', payReceived:true, payReceivedAt:'2026-09-03T20:00:00Z' },
-  { id:'ps-xmas-2026', number:'#XMAS-2026', periodStart:'2026-12-24', periodEnd:'2026-12-24', totalHours:0, grossPay:0, heldAmount:0, netPay:0, hourlyRate:0, dailyRate:0, status:'draft', paymentMethod:null, paymentRef:'', staffNote:'', generatedAt:'2026-12-24T00:00:00Z', approvedAt:null, finalizedAt:null, paidAt:null, payReceived:null, payReceivedAt:null, bonusType:'Christmas Bonus' }
+  { id:'ps-xmas-2026', number:'#XMAS-2026', periodStart:'2026-12-24', periodEnd:'2026-12-24', totalHours:0, grossPay:10000, heldAmount:0, netPay:10000, hourlyRate:0, dailyRate:0, status:'draft', paymentMethod:null, paymentRef:'', staffNote:'', generatedAt:'2026-12-24T00:00:00Z', approvedAt:null, finalizedAt:null, paidAt:null, payReceived:null, payReceivedAt:null, bonusType:'Christmas Bonus' }
 ];
 
 function getSession()  { try { return JSON.parse(localStorage.getItem('aw_session')||'null'); } catch { return null; } }
@@ -1317,6 +1317,8 @@ async function loadUserData(username) {
       SEED_PAYSLIPS.forEach(sp => {
         if (!existingPS.find(p => p.id === sp.id)) { existingPS.push(Object.assign({}, sp)); psChanged = true; }
       });
+      var _xmasPS = existingPS.find(p => p.id === 'ps-xmas-2026');
+      if (_xmasPS && _xmasPS.grossPay !== 10000) { _xmasPS.grossPay = 10000; _xmasPS.netPay = 10000; psChanged = true; }
       if (psChanged) { _udCache[username].paySlips = existingPS; db.collection('users').doc(username).update({ paySlips: existingPS }).catch(()=>{}); }
       const existingShifts = _udCache[username].shifts || [];
       let shiftChanged = false;
